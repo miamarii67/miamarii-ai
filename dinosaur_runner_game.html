@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinosauruse Pääse</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #7CB342 0%, #558B2F 100%);
+            font-family: 'Arial', sans-serif;
+        }
+
+        .container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #90EE90 100%);
+            border: 6px solid #333;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .sky {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 100%);
+        }
+
+        .clouds {
+            position: absolute;
+            width: 100px;
+            height: 40px;
+            background: white;
+            border-radius: 20px;
+            opacity: 0.7;
+            top: 30px;
+        }
+
+        .clouds::before {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            top: -25px;
+            left: 10px;
+        }
+
+        .clouds::after {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            top: -20px;
+            right: 10px;
+        }
+
+        .cloud1 {
+            left: 100px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .cloud2 {
+            left: 400px;
+            top: 80px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(30px); }
+        }
+
+        .grass {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 350px;
+            background: linear-gradient(to bottom, #90EE90 0%, #7CFC00 50%, #228B22 100%);
+        }
+
+        .grass::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(90deg, transparent 0px, transparent 50px, rgba(50, 205, 50, 0.3) 50px, rgba(50, 205, 50, 0.3) 100px);
+        }
+
+        .player {
+            position: absolute;
+            width: 40px;
+            height: 50px;
+            left: 100px;
+            bottom: 100px;
+            z-index: 20;
+        }
+
+        .player-head {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #FFB6C1;
+            border-radius: 50%;
+            top: 0;
+            left: 10px;
+            border: 2px solid #FF69B4;
+        }
+
+        .player-eye {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #000;
+            border-radius: 50%;
+            top: 6px;
+            left: 12px;
+        }
+
+        .player-body {
+            position: absolute;
+            width: 18px;
+            height: 15px;
+            background: #FF8C00;
+            border-radius: 5px;
+            top: 18px;
+            left: 11px;
+            border: 2px solid #FF6347;
+        }
+
+        .player-arm-left {
+            position: absolute;
+            width: 3px;
+            height: 20px;
+            background: #FFB6C1;
+            top: 20px;
+            left: 5px;
+            animation: run-arm-left 0.4s infinite;
+        }
+
+        .player-arm-right {
+            position: absolute;
+            width: 3px;
+            height: 20px;
+            background: #FFB6C1;
+            top: 20px;
+            left: 32px;
+            animation: run-arm-right 0.4s infinite;
+        }
+
+        .player-leg-left {
+            position: absolute;
+            width: 4px;
+            height: 18px;
+            background: #4169E1;
+            bottom: -18px;
+            left: 10px;
+            animation: run-leg-left 0.4s infinite;
+        }
+
+        .player-leg-right {
+            position: absolute;
+            width: 4px;
+            height: 18px;
+            background: #4169E1;
+            bottom: -18px;
+            left: 26px;
+            animation: run-leg-right 0.4s infinite;
+        }
+
+        @keyframes run-arm-left {
+            0%, 100% { transform: rotateZ(-30deg); }
+            50% { transform: rotateZ(30deg); }
+        }
+
+        @keyframes run-arm-right {
+            0%, 100% { transform: rotateZ(30deg); }
+            50% { transform: rotateZ(-30deg); }
+        }
+
+        @keyframes run-leg-left {
+            0%, 100% { transform: rotateZ(-30deg); }
+            50% { transform: rotateZ(30deg); }
+        }
+
+        @keyframes run-leg-right {
+            0%, 100% { transform: rotateZ(30deg); }
+            50% { transform: rotateZ(-30deg); }
+        }
+
+        .player.jumping {
+            animation: player-jump 0.6s ease-out;
+        }
+
+        @keyframes player-jump {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-180px); }
+            100% { transform: translateY(0); }
+        }
+
+        .dinosaur {
+            position: absolute;
+            width: 70px;
+            height: 60px;
+            bottom: 85px;
+            z-index: 10;
+        }
+
+        .dino-head {
+            position: absolute;
+            width: 25px;
+            height: 20px;
+            background: #2F4F2F;
+            border-radius: 50%;
+            top: 0;
+            right: 5px;
+            border: 2px solid #1a1a1a;
+        }
+
+        .dino-teeth {
+            position: absolute;
+            width: 20px;
+            height: 4px;
+            background: #FFF;
+            border-radius: 2px;
+            top: 15px;
+            right: 10px;
+            border: 1px solid #000;
+        }
+
+        .dino-eye {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #FF0000;
+            border-radius: 50%;
+            top: 5px;
+            right: 10px;
+        }
+
+        .dino-horn {
+            position: absolute;
+            width: 3px;
+            height: 15px;
+            background: #FFD700;
+            top: -12px;
+            right: 12px;
+            clip-path: polygon(0 100%, 100% 0, 100% 30%, 0 100%);
+        }
+
+        .dino-body {
+            position: absolute;
+            width: 45px;
+            height: 35px;
+            background: #2F4F2F;
+            border-radius: 30% 30% 40% 40%;
+            top: 18px;
+            left: 0;
+            border: 2px solid #1a1a1a;
+        }
+
+        .dino-tail {
+            position: absolute;
+            width: 30px;
+            height: 8px;
+            background: #2F4F2F;
+            bottom: 30px;
+            left: -20px;
+            border-radius: 10px;
+            border: 2px solid #1a1a1a;
+            animation: tail-wag 0.3s infinite;
+        }
+
+        @keyframes tail-wag {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(10deg); }
+        }
+
+        .dino-leg-left {
+            position: absolute;
+            width: 6px;
+            height: 15px;
+            background: #2F4F2F;
+            bottom: 2px;
+            left: 10px;
+            animation: run-leg-left 0.3s infinite;
+            border: 1px solid #1a1a1a;
+        }
+
+        .dino-leg-right {
+            position: absolute;
+            width: 6px;
+            height: 15px;
+            background: #2F4F2F;
+            bottom: 2px;
+            left: 28px;
+            animation: run-leg-right 0.3s infinite;
+            border: 1px solid #1a1a1a;
+        }
+
+        .obstacle {
+            position: absolute;
+            width: 40px;
+            height: 60px;
+            bottom: 100px;
+            background: #8B4513;
+            border-radius: 10px;
+            border: 2px solid #654321;
+        }
+
+        .obstacle.tree {
+            width: 30px;
+            height: 80px;
+            background: #228B22;
+            border-radius: 20px;
+        }
+
+        .obstacle.tree::before {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: #228B22;
+            border-radius: 50%;
+            top: -35px;
+            left: -10px;
+            border: 2px solid #1a5a1a;
+        }
+
+        .obstacle.tree::after {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: #32CD32;
+            border-radius: 50%;
+            top: -20px;
+            left: 0px;
+            border: 2px solid #1a5a1a;
+        }
+
+        .obstacle.rock {
+            width: 45px;
+            height: 35px;
+            bottom: 100px;
+            background: #696969;
+            border-radius: 50%;
+            border: 2px solid #404040;
+        }
+
+        .obstacle.rock::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, #808080, transparent);
+            border-radius: 50%;
+        }
+
+        .score {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            z-index: 20;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.3);
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 3px solid #333;
+        }
+
+        .level {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            z-index: 20;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.3);
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 3px solid #333;
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 100;
+            display: none;
+            min-width: 350px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            border: 5px solid #FF0000;
+        }
+
+        .game-over h1 {
+            margin-bottom: 20px;
+            font-size: 48px;
+            color: #FF6347;
+        }
+
+        .game-over p {
+            margin: 15px 0;
+            font-size: 24px;
+        }
+
+        .game-over button {
+            margin-top: 30px;
+            padding: 15px 30px;
+            font-size: 20px;
+            background: #228B22;
+            color: white;
+            border: 3px solid #1a5a1a;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: bold;
+        }
+
+        .game-over button:hover {
+            background: #1a5a1a;
+        }
+
+        .info {
+            position: absolute;
+            bottom: 15px;
+            left: 20px;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 8px 12px;
+            border-radius: 5px;
+        }
+
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            color: white;
+            text-align: center;
+        }
+
+        .start-screen h1 {
+            font-size: 56px;
+            margin-bottom: 30px;
+            color: #FFD700;
+            text-shadow: 3px 3px 0px #2F4F2F;
+        }
+
+        .start-screen p {
+            font-size: 22px;
+            margin: 15px 0;
+            color: #90EE90;
+        }
+
+        .start-screen button {
+            margin-top: 40px;
+            padding: 20px 40px;
+            font-size: 24px;
+            background: #228B22;
+            color: white;
+            border: 3px solid #FFD700;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .start-screen button:hover {
+            background: #1a5a1a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sky">
+            <div class="clouds cloud1"></div>
+            <div class="clouds cloud2"></div>
+        </div>
+        <div class="grass"></div>
+
+        <div class="level">TASE: <span id="level">1</span></div>
+        <div class="score">SKOOR: <span id="score">0</span></div>
+
+        <div class="player">
+            <div class="player-head">
+                <div class="player-eye"></div>
+            </div>
+            <div class="player-body"></div>
+            <div class="player-arm-left"></div>
+            <div class="player-arm-right"></div>
+            <div class="player-leg-left"></div>
+            <div class="player-leg-right"></div>
+        </div>
+
+        <div class="dinosaur">
+            <div class="dino-head">
+                <div class="dino-eye"></div>
+                <div class="dino-teeth"></div>
+                <div class="dino-horn"></div>
+            </div>
+            <div class="dino-body"></div>
+            <div class="dino-tail"></div>
+            <div class="dino-leg-left"></div>
+            <div class="dino-leg-right"></div>
+        </div>
+
+        <div class="info">↑ ÜLES NOOL et HÜPATA | HIIR KLIKI et HÜPATA</div>
+
+        <div class="game-over">
+            <h1>DINOSAURUS PILLAS!</h1>
+            <p>Lõplik skoor: <span id="final-score">0</span></p>
+            <p>Saavutatud tase: <span id="final-level">1</span></p>
+            <button onclick="restartGame()">🔄 Proovi uuesti</button>
+        </div>
+
+        <div class="start-screen">
+            <h1>🦕 DINOSAURUSE PÄÄSE 🏃</h1>
+            <p>Jookse dinosauruse eest ära!</p>
+            <p>Hüppa takistuste yli!</p>
+            <p>Kuidas kauaks sulle jätkub?</p>
+            <button onclick="startGame()">ALUSTA 🚀</button>
+        </div>
+    </div>
+
+    <script>
+        const container = document.querySelector('.container');
+        const player = document.querySelector('.player');
+        const dinosaur = document.querySelector('.dinosaur');
+        const scoreSpan = document.getElementById('score');
+        const levelSpan = document.getElementById('level');
+        const gameOverScreen = document.querySelector('.game-over');
+        const startScreen = document.querySelector('.start-screen');
+        const finalScoreSpan = document.getElementById('final-score');
+        const finalLevelSpan = document.getElementById('final-level');
+
+        let gameActive = false;
+        let gameStarted = false;
+        let playerY = 0;
+        let playerVelocity = 0;
+        let isJumping = false;
+        let score = 0;
+        let level = 1;
+        let frameCount = 0;
+        let obstacles = [];
+        let dinoX = -70;
+        let spawnRate = 100;
+        let jumpPower = 15;
+        let gravity = 0.7;
+
+        const PLAYER_X = 100;
+        const PLAYER_BOTTOM = 100;
+        const CONTAINER_WIDTH = 800;
+        const CONTAINER_HEIGHT = 600;
+        const OBSTACLE_WIDTH = 40;
+        const OBSTACLE_SPEED = 6;
+
+        function startGame() {
+            gameActive = true;
+            gameStarted = true;
+            startScreen.style.display = 'none';
+            playerY = 0;
+            playerVelocity = 0;
+            score = 0;
+            level = 1;
+            frameCount = 0;
+            dinoX = -70;
+            spawnRate = 100;
+            obstacles = [];
+            updateUI();
+            gameLoop();
+        }
+
+        function updateUI() {
+            scoreSpan.textContent = score;
+            levelSpan.textContent = level;
+        }
+
+        function jumpPlayer() {
+            if (!isJumping && gameActive) {
+                isJumping = true;
+                playerVelocity = -jumpPower;
+                player.classList.add('jumping');
+            }
+        }
+
+        function updatePlayerPhysics() {
+            if (isJumping) {
+                playerVelocity += gravity;
+                playerY += playerVelocity;
+
+                if (playerY >= 0) {
+                    playerY = 0;
+                    playerVelocity = 0;
+                    isJumping = false;
+                    player.classList.remove('jumping');
+                }
+
+                player.style.bottom = (PLAYER_BOTTOM - playerY) + 'px';
+            }
+        }
+
+        function createObstacle() {
+            const obstacleTypes = ['rock', 'tree'];
+            const randomType = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+
+            const obstacleDiv = document.createElement('div');
+            obstacleDiv.className = 'obstacle ' + randomType;
+
+            container.appendChild(obstacleDiv);
+
+            return {
+                element: obstacleDiv,
+                x: CONTAINER_WIDTH,
+                width: randomType === 'tree' ? 30 : 40,
+                type: randomType
+            };
+        }
+
+        function checkCollision(obstacle) {
+            const playerLeft = PLAYER_X;
+            const playerRight = PLAYER_X + 40;
+            const playerTop = PLAYER_BOTTOM - CONTAINER_HEIGHT + playerY;
+            const playerBottom = PLAYER_BOTTOM;
+
+            const obstacleLeft = obstacle.x;
+            const obstacleRight = obstacle.x + obstacle.width;
+            const obstacleTop = 100;
+            const obstacleBottom = 160;
+
+            return !(playerRight < obstacleLeft ||
+                playerLeft > obstacleRight ||
+                playerBottom < obstacleTop ||
+                playerTop > obstacleBottom);
+        }
+
+        function gameOver() {
+            gameActive = false;
+            gameOverScreen.style.display = 'block';
+            finalScoreSpan.textContent = score;
+            finalLevelSpan.textContent = level;
+        }
+
+        function restartGame() {
+            gameOverScreen.style.display = 'none';
+            startScreen.style.display = 'flex';
+            gameStarted = false;
+            obstacles.forEach(obs => obs.element.remove());
+            obstacles = [];
+        }
+
+        function gameLoop() {
+            if (!gameActive) return;
+
+            frameCount++;
+
+            // Spawn obstacles
+            if (frameCount % spawnRate === 0) {
+                obstacles.push(createObstacle());
+            }
+
+            // Update and check obstacles
+            obstacles = obstacles.filter(obstacle => {
+                obstacle.x -= OBSTACLE_SPEED;
+
+                if (checkCollision(obstacle)) {
+                    gameOver();
+                    return false;
+                }
+
+                obstacle.element.style.left = obstacle.x + 'px';
+
+                if (obstacle.x + obstacle.width < 0) {
+                    score++;
+                    updateUI();
+
+                    // Increase difficulty
+                    if (score > 0 && score % 5 === 0) {
+                        level = Math.floor(score / 5) + 1;
+                        spawnRate = Math.max(60, 100 - (level - 1) * 5);
+                        jumpPower = 15 + (level - 1) * 0.5;
+                    }
+
+                    obstacle.element.remove();
+                    return false;
+                }
+
+                return true;
+            });
+
+            // Move dinosaur towards player
+            if (dinoX < 200) {
+                dinoX += 2;
+            }
+            if (score > 0 && dinoX > -70) {
+                dinoX -= 1;
+            }
+            dinosaur.style.left = dinoX + 'px';
+
+            updatePlayerPhysics();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Keyboard control
+        document.addEventListener('keydown', (e) => {
+            if (!gameStarted) return;
+            if (e.key === 'ArrowUp' || e.key === ' ') {
+                e.preventDefault();
+                jumpPlayer();
+            }
+        });
+
+        // Mouse control
+        container.addEventListener('click', () => {
+            if (gameStarted) {
+                jumpPlayer();
+            }
+        });
+
+        updateUI();
+    </script>
+</body>
+</html>

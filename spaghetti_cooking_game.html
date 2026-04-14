@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spageti Kokkamismäng</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #F3E5AB 0%, #F7D794 60%, #F2B134 100%);
+            font-family: 'Arial', sans-serif;
+        }
+
+        .game {
+            width: 900px;
+            max-width: 100%;
+            background: #fff8e6;
+            border: 10px solid #D2691E;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            background: #C16500;
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            letter-spacing: 1px;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            padding: 25px;
+        }
+
+        .kitchen {
+            background: #F4F0E1;
+            border-radius: 20px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            min-height: 520px;
+        }
+
+        .pot-area,
+        .ingredients,
+        .status {
+            margin-bottom: 20px;
+        }
+
+        .pot {
+            position: relative;
+            width: 260px;
+            height: 200px;
+            margin: 0 auto;
+            border-radius: 0 0 120px 120px;
+            background: #6B6B6B;
+            border: 10px solid #4D4D4D;
+            overflow: hidden;
+            box-shadow: inset 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .pot::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: #777;
+            border-bottom: 10px solid #4D4D4D;
+            border-radius: 40px 40px 0 0;
+        }
+
+        .water {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 0;
+            background: rgba(173,216,230,0.8);
+            transition: height 0.5s ease;
+        }
+
+        .steam {
+            position: absolute;
+            top: -80px;
+            left: 40px;
+            width: 180px;
+            height: 80px;
+            opacity: 0;
+            animation: steam 2s infinite ease-in-out;
+        }
+
+        .steam::before,
+        .steam::after {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 50%;
+            filter: blur(4px);
+        }
+
+        .steam::before {
+            left: 0;
+            top: 10px;
+        }
+
+        .steam::after {
+            right: 0;
+            top: 0;
+        }
+
+        @keyframes steam {
+            0% { opacity: 0; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-18px); }
+            100% { opacity: 0; transform: translateY(-36px); }
+        }
+
+        .spaghetti {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 20px;
+            height: 150px;
+            background: linear-gradient(180deg, #F8DE7E 0%, #F9D26C 100%);
+            border-radius: 10px;
+            transform: translateX(-50%);
+            opacity: 0;
+        }
+
+        .spaghetti.cooked {
+            opacity: 1;
+            filter: brightness(1.1);
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .controls button {
+            background: #FF7F50;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            padding: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .controls button:hover {
+            transform: translateY(-2px);
+            background: #ff8f60;
+        }
+
+        .controls button:disabled {
+            background: #b3b3b3;
+            cursor: not-allowed;
+        }
+
+        .ingredient-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .ingredient {
+            background: #fff3d6;
+            border: 2px solid #E6B55C;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            font-weight: bold;
+            color: #6B3E00;
+            min-height: 80px;
+        }
+
+        .ingredient.added {
+            background: #d3f1ff;
+            border-color: #7fbddf;
+            color: #1f4f73;
+        }
+
+        .side-panel {
+            padding: 10px;
+        }
+
+        .side-panel h2 {
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: #4d2600;
+        }
+
+        .steps {
+            background: #fff6e0;
+            border: 3px dashed #e0b660;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .step {
+            margin-bottom: 10px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .step.active {
+            color: #b33d00;
+            font-weight: bold;
+        }
+
+        .feedback {
+            min-height: 120px;
+            background: #fff8e6;
+            border: 3px solid #e7c386;
+            border-radius: 16px;
+            padding: 20px;
+            font-size: 18px;
+            color: #5a2f00;
+        }
+
+        .stove {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            height: 140px;
+            background: #4d4d4d;
+            border-radius: 20px;
+            border: 6px solid #333;
+        }
+
+        .fire {
+            position: absolute;
+            left: 50%;
+            bottom: 10px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 234, 0, 0.9), transparent 60%);
+            border-radius: 50%;
+            opacity: 0;
+            transform: translateX(-50%);
+            animation: burn 1s infinite ease-in-out;
+        }
+
+        .fire.active {
+            opacity: 1;
+        }
+
+        @keyframes burn {
+            0% { transform: translate(-50%, 0) scale(1); }
+            50% { transform: translate(-50%, -5px) scale(1.05); }
+            100% { transform: translate(-50%, 0) scale(1); }
+        }
+
+        .result {
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            width: 250px;
+            padding: 18px;
+            background: rgba(255,255,255,0.95);
+            border: 3px solid #d29845;
+            border-radius: 18px;
+            color: #4d2600;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .result.success {
+            border-color: #35b14a;
+            color: #194f22;
+            background: rgba(205, 255, 211, 0.95);
+        }
+
+        .result.fail {
+            border-color: #c63c24;
+            color: #7a1e0e;
+            background: rgba(255, 226, 214, 0.95);
+        }
+
+        .start-screen {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .start-screen h2 {
+            font-size: 42px;
+            margin-bottom: 16px;
+        }
+
+        .start-screen p {
+            font-size: 20px;
+            margin-bottom: 24px;
+            max-width: 640px;
+        }
+
+        .start-screen button {
+            background: #ff7f50;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 18px 32px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+    </style>
+</head>
+<body>
+    <div class="game">
+        <div class="header">
+            <h1>Spageti Kokkamismäng</h1>
+        </div>
+        <div class="content">
+            <div class="kitchen">
+                <div class="pot-area">
+                    <div class="pot">
+                        <div class="water" id="water"></div>
+                        <div class="spaghetti" id="spaghetti"></div>
+                        <div class="steam" id="steam"></div>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button id="addWaterBtn">Lisa vesi</button>
+                    <button id="addSaltBtn">Lisa sool</button>
+                    <button id="addSpaghettiBtn">Lisa spagetid</button>
+                    <button id="boilBtn">Pane keema</button>
+                    <button id="stirBtn">Sega</button>
+                    <button id="drainBtn">Nõruta</button>
+                </div>
+                <div class="stove">
+                    <div class="fire" id="fire"></div>
+                </div>
+            </div>
+            <div class="side-panel">
+                <h2>Juhised</h2>
+                <div class="steps" id="steps">
+                    <div class="step active" data-step="1">1. Lisa vesi potti.</div>
+                    <div class="step" data-step="2">2. Lisa sool.</div>
+                    <div class="step" data-step="3">3. Lisa spagetid.</div>
+                    <div class="step" data-step="4">4. Pane vesi keema.</div>
+                    <div class="step" data-step="5">4. Sega ja küpseta 10 sekundit.</div>
+                    <div class="step" data-step="6">5. Nõruta spagetid.</div>
+                </div>
+                <div class="feedback" id="feedback">
+                    Tere tulemast! Alusta vee lisamisega ja tee spagetid valmis.
+                </div>
+                <div class="result" id="resultBox">Spagetid valmis: puudub.</div>
+            </div>
+        </div>
+        <div class="start-screen" id="startScreen">
+            <h2>Spageti Keetmise Algus!</h2>
+            <p>Kliki soovitud nupul, täida sammud õigesti ning keeda spagetid korralikult. Kui paned keema enne vett või lisad spagetid ilma veeta, saad vea.</p>
+            <button id="startBtn">Alusta kokkamist</button>
+        </div>
+    </div>
+
+    <script>
+        const addWaterBtn = document.getElementById('addWaterBtn');
+        const addSaltBtn = document.getElementById('addSaltBtn');
+        const addSpaghettiBtn = document.getElementById('addSpaghettiBtn');
+        const boilBtn = document.getElementById('boilBtn');
+        const stirBtn = document.getElementById('stirBtn');
+        const drainBtn = document.getElementById('drainBtn');
+        const waterEl = document.getElementById('water');
+        const spaghettiEl = document.getElementById('spaghetti');
+        const steamEl = document.getElementById('steam');
+        const feedbackEl = document.getElementById('feedback');
+        const resultBox = document.getElementById('resultBox');
+        const steps = Array.from(document.querySelectorAll('.step'));
+        const startScreen = document.getElementById('startScreen');
+        const startBtn = document.getElementById('startBtn');
+
+        let hasWater = false;
+        let hasSalt = false;
+        let hasSpaghetti = false;
+        let isBoiling = false;
+        let hasStirred = false;
+        let boiledTime = 0;
+        let cooked = false;
+        let gameStarted = false;
+        let boilInterval = null;
+
+        function updateSteps() {
+            const stepIndex = [hasWater, hasSalt, hasSpaghetti, isBoiling, hasStirred, cooked].filter(v => v).length;
+            steps.forEach((step, idx) => {
+                step.classList.toggle('active', idx === stepIndex);
+            });
+        }
+
+        function setFeedback(message) {
+            feedbackEl.textContent = message;
+        }
+
+        function setResult(status, message) {
+            resultBox.textContent = message;
+            resultBox.className = `result ${status}`;
+        }
+
+        function resetPot() {
+            waterEl.style.height = '0%';
+            spaghettiEl.classList.remove('cooked');
+            steamEl.style.opacity = '0';
+            document.getElementById('fire').classList.remove('active');
+        }
+
+        function startGame() {
+            startScreen.style.display = 'none';
+            gameStarted = true;
+            setFeedback('Alusta vee lisamisega ja siis täida sammud järjekorras.');
+            setResult('', 'Spagetid valmis: puudub.');
+        }
+
+        function handleFailure(reason) {
+            setFeedback(reason);
+            setResult('fail', 'Viga! Spagetid põlesid või said valesti tehtud. Proovi uuesti.');
+            clearInterval(boilInterval);
+            document.getElementById('fire').classList.remove('active');
+            isBoiling = false;
+            boiledTime = 0;
+        }
+
+        function handleSuccess() {
+            boiledTime = 0;
+            clearInterval(boilInterval);
+            document.getElementById('fire').classList.remove('active');
+            setFeedback('Suured kiitused! Spagetid on täpselt küpsed ja valmis serveerimiseks.');
+            setResult('success', 'Edu! Spagetid on valmis.');
+            cooked = true;
+            spaghettiEl.classList.add('cooked');
+            isBoiling = false;
+            updateSteps();
+        }
+
+        addWaterBtn.addEventListener('click', () => {
+            if (!gameStarted) return;
+            if (hasWater) {
+                setFeedback('Vesi on juba potis.');
+                return;
+            }
+            hasWater = true;
+            waterEl.style.height = '80%';
+            setFeedback('Vesi on potti lisatud. Nüüd lisa sool.');
+            updateSteps();
+        });
+
+        addSaltBtn.addEventListener('click', () => {
+            if (!gameStarted) return;
+            if (!hasWater) {
+                handleFailure('Sa panid soola ilma veeta.');
+                return;
+            }
+            if (hasSalt) {
+                setFeedback('Sool on juba lisatud.');
+                return;
+            }
+            hasSalt = true;
+            setFeedback('Sool on potti pandud. Nüüd lisa spagetid.');
+            updateSteps();
+        });
+
+        addSpaghettiBtn.addEventListener('click', () => {
+            if (!gameStarted) return;
+            if (!hasWater) {
+                handleFailure('Ilma veeta ei saa spagetit lisada.');
+                return;
+            }
+            if (!hasSalt) {
+                setFeedback('Spagetid võivad olla maitsedeta. Lisa esmalt sool.');
+            }
+            if (hasSpaghetti) {
+                setFeedback('Spagetid on juba potis.');
+                return;
+            }
+            hasSpaghetti = true;
+            spaghettiEl.style.opacity = '0.7';
+            setFeedback('Spagetid on potis. Nüüd pane vesi keema.');
+            updateSteps();
+        });
+
+        boilBtn.addEventListener('click', () => {
+            if (!gameStarted) return;
+            if (!hasWater || !hasSpaghetti) {
+                handleFailure('Sa ei saanud vett ega spagetit õigesti keema panna.');
+                return;
+            }
+            if (isBoiling) {
+                setFeedback('Vesi juba keeb.');
+                return;
+            }
+            isBoiling = true;
+            boiledTime = 0;
+            document.getElementById('fire').classList.add('active');
+            setFeedback('Vesi keeb! Sega aeg-ajalt.');
+            updateSteps();
+            boilInterval = setInterval(() => {
+                if (!isBoiling) return;
+                boiledTime += 1;
+                if (boiledTime >= 10) {
+                    if (!hasStirred) {
+                        handleFailure('Sa ei seganud spagette. Need kippusid kokku!');
+                    } else {
+                        handleSuccess();
+                    }
+                }
+            }, 1000);
+        });
+
+        stirBtn.addEventListener('click', () => {
+            if (!gameStarted) return;
+            if (!isBoiling) {
+                setFeedback('Kas spagetid keevad? Pane vesi keema enne segamist.');
+                return;
+            }
+            hasStirred = true;
+            setFeedback('Hea töö! Segad spagette korrapäraselt. Jätka keetmist.');
+            updateSteps();
+        });
+
+        drainBtn.addEventListener('click', () => {
+            if (!gameStarted) return;
+            if (!cooked) {
+                handleFailure('Sa nõrud spagetid liiga vara.');
+                return;
+            }
+            setResult('success', 'Sa nõrusid spagetid õigesti! Serveeri ja naudi.');
+            setFeedback('Spagetid on edukalt nõrutatud ja valmis taldrikule tõstmiseks!');
+            if (isBoiling) {
+                clearInterval(boilInterval);
+                isBoiling = false;
+                document.getElementById('fire').classList.remove('active');
+            }
+        });
+
+        startBtn.addEventListener('click', startGame);
+    </script>
+</body>
+</html>

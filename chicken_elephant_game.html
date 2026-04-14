@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kana vs Elevandid</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%);
+            font-family: 'Arial', sans-serif;
+        }
+
+        .container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #90EE90 60%, #8B7355 100%);
+            border: 4px solid #333;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .sky {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #B0E0E6 100%);
+        }
+
+        .grass {
+            position: absolute;
+            top: 300px;
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(to bottom, #90EE90 0%, #228B22 100%);
+        }
+
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 80px;
+            background: #8B7355;
+            border-top: 3px solid #654321;
+        }
+
+        .ground::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, #A0826D 0px, #A0826D 20px, transparent 20px, transparent 40px);
+        }
+
+        .chicken {
+            position: absolute;
+            width: 50px;
+            height: 40px;
+            left: 375px;
+            bottom: 80px;
+            z-index: 10;
+        }
+
+        .chicken-body {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .chicken-head {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #FFD700;
+            border-radius: 50%;
+            top: 0;
+            right: 5px;
+            border: 2px solid #FF8C00;
+        }
+
+        .chicken-eye {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: #000;
+            border-radius: 50%;
+            top: 6px;
+            right: 8px;
+        }
+
+        .chicken-beak {
+            position: absolute;
+            width: 12px;
+            height: 6px;
+            background: #FF8C00;
+            clip-path: polygon(0 0, 100% 30%, 100% 70%, 0 100%);
+            top: 8px;
+            right: -5px;
+        }
+
+        .chicken-body::before {
+            content: '';
+            position: absolute;
+            width: 35px;
+            height: 28px;
+            background: #FF8C00;
+            border-radius: 50% 50% 40% 40%;
+            bottom: 0;
+            left: 0;
+            border: 2px solid #FF6347;
+        }
+
+        .chicken-leg-left {
+            position: absolute;
+            width: 3px;
+            height: 12px;
+            background: #FF8C00;
+            bottom: 0;
+            left: 10px;
+        }
+
+        .chicken-leg-right {
+            position: absolute;
+            width: 3px;
+            height: 12px;
+            background: #FF8C00;
+            bottom: 0;
+            left: 24px;
+        }
+
+        .chicken.jumping .chicken-body {
+            animation: jump 0.7s ease-out;
+        }
+
+        @keyframes jump {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-220px); }
+            100% { transform: translateY(0); }
+        }
+
+        .elephant {
+            position: absolute;
+            width: 60px;
+            height: 80px;
+            bottom: 80px;
+        }
+
+        .elephant-body {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #2d9629;
+            border-radius: 30% 30% 35% 35%;
+            border: 2px solid #1a5a1a;
+        }
+
+        .elephant-ear-left {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #8B4513;
+            border-radius: 50%;
+            top: -3px;
+            left: 5px;
+        }
+
+        .elephant-ear-right {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #8B4513;
+            border-radius: 50%;
+            top: 8px;
+            right: -2px;
+        }
+
+        .elephant-trunk {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #8B4513;
+            border-radius: 50%;
+            bottom: 5px;
+            left: 8px;
+        }
+
+        .elephant-eye {
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            background: #8B4513;
+            border-radius: 50%;
+            top: 20px;
+            left: -3px;
+        }
+
+        .elephant-leg {
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            background: #8B4513;
+            border-radius: 50%;
+        }
+
+        .elephant-leg-1 {
+            bottom: 12px;
+            left: 3px;
+        }
+
+        .elephant-leg-2 {
+            bottom: 25px;
+            right: -2px;
+        }
+
+        .elephant-leg-3 {
+            top: 35px;
+            right: -3px;
+        }
+
+        .elephant-leg-4 {
+            top: 10px;
+            right: 3px;
+        }
+
+        .score {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            z-index: 20;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.3);
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .level {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            z-index: 20;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.3);
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 100;
+            display: none;
+            min-width: 350px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-over h1 {
+            margin-bottom: 20px;
+            font-size: 48px;
+        }
+
+        .game-over p {
+            margin: 15px 0;
+            font-size: 24px;
+        }
+
+        .game-over button {
+            margin-top: 30px;
+            padding: 15px 30px;
+            font-size: 20px;
+            background: #FF8C00;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: bold;
+        }
+
+        .game-over button:hover {
+            background: #FF7000;
+        }
+
+        .info {
+            position: absolute;
+            bottom: 10px;
+            left: 20px;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sky"></div>
+        <div class="grass"></div>
+        <div class="ground"></div>
+
+        <div class="level">Tase: <span id="level">1</span></div>
+        <div class="score">Skoor: <span id="score">0</span></div>
+
+        <div class="chicken">
+            <div class="chicken-body">
+                <div class="chicken-head">
+                    <div class="chicken-eye"></div>
+                    <div class="chicken-beak"></div>
+                </div>
+                <div class="chicken-leg-left"></div>
+                <div class="chicken-leg-right"></div>
+            </div>
+        </div>
+
+        <div class="info">KLAVIATUUR: TÕMBA ÜLES (↑) et HÜPATA | HIIR: KLIKI et HÜPATA</div>
+
+        <div class="game-over">
+            <h1>MÄNG LÄBI!</h1>
+            <p>Lõplik skoor: <span id="final-score">0</span></p>
+            <p>Tase: <span id="final-level">1</span></p>
+            <button onclick="restartGame()">🔄 Alusta uuesti</button>
+        </div>
+    </div>
+
+    <script>
+        const container = document.querySelector('.container');
+        const chicken = document.querySelector('.chicken');
+        const scoreSpan = document.getElementById('score');
+        const levelSpan = document.getElementById('level');
+        const gameOverScreen = document.querySelector('.game-over');
+        const finalScoreSpan = document.getElementById('final-score');
+        const finalLevelSpan = document.getElementById('final-level');
+
+        let score = 0;
+        let level = 1;
+        let gameActive = true;
+        let isJumping = false;
+        let elephants = [];
+        let elephantSpeed = 3;
+        let spawnRate = 120;
+        let frameCount = 0;
+
+        const CHICKEN_BOTTOM = 80;
+        const CHICKEN_LEFT = 375;
+        const CHICKEN_WIDTH = 50;
+        const ELEPHANT_WIDTH = 60;
+        const CONTAINER_WIDTH = 800;
+        const JUMP_HEIGHT = 200;
+
+        function updateScore() {
+            scoreSpan.textContent = score;
+            levelSpan.textContent = level;
+
+            // Increase difficulty every 5 elephants
+            if (score > 0 && score % 5 === 0 && score !== level * 5) {
+                level = Math.floor(score / 5) + 1;
+                elephantSpeed = 3 + (level - 1) * 0.5;
+                spawnRate = Math.max(80, 120 - (level - 1) * 5);
+            }
+        }
+
+        function createElephant() {
+            const elephantBottom = CHICKEN_BOTTOM - 5;
+
+            const elephantDiv = document.createElement('div');
+            elephantDiv.className = 'elephant';
+            elephantDiv.innerHTML = `
+                <div class="elephant-body">
+                    <div class="elephant-ear-left"></div>
+                    <div class="elephant-ear-right"></div>
+                    <div class="elephant-trunk"></div>
+                    <div class="elephant-eye"></div>
+                    <div class="elephant-leg elephant-leg-1"></div>
+                    <div class="elephant-leg elephant-leg-2"></div>
+                    <div class="elephant-leg elephant-leg-3"></div>
+                    <div class="elephant-leg elephant-leg-4"></div>
+                </div>
+            `;
+
+            container.appendChild(elephantDiv);
+
+            return {
+                element: elephantDiv,
+                x: CONTAINER_WIDTH,
+                y: elephantBottom,
+                width: 60
+            };
+        }
+
+        function jumpChicken() {
+            if (!isJumping && gameActive) {
+                isJumping = true;
+                chicken.classList.add('jumping');
+
+                setTimeout(() => {
+                    isJumping = false;
+                    chicken.classList.remove('jumping');
+                }, 700);
+            }
+        }
+
+        function checkCollision(elephantX, elephantWidth) {
+            const chickenTop = CHICKEN_BOTTOM + JUMP_HEIGHT;
+            const chickenBottom = CHICKEN_BOTTOM;
+            const chickenLeft = CHICKEN_LEFT;
+            const chickenRight = CHICKEN_LEFT + CHICKEN_WIDTH;
+
+            // Check horizontal overlap
+            if (elephantX < chickenRight && elephantX + elephantWidth > chickenLeft) {
+                // If chicken is at ground level, it's a collision
+                if (!isJumping) {
+                    return true;
+                }
+                // If chicken is jumping, it's safe
+                if (isJumping) {
+                    return false;
+                }
+            }
+
+            return false;
+        }
+
+        function gameOver() {
+            gameActive = false;
+            gameOverScreen.style.display = 'block';
+            finalScoreSpan.textContent = score;
+            finalLevelSpan.textContent = level;
+        }
+
+        function restartGame() {
+            score = 0;
+            level = 1;
+            gameActive = true;
+            isJumping = false;
+            frameCount = 0;
+            elephantSpeed = 3;
+            spawnRate = 120;
+
+            // Remove all elephants
+            elephants.forEach(elephant => elephant.element.remove());
+            elephants = [];
+
+            // Reset UI
+            gameOverScreen.style.display = 'none';
+            updateScore();
+
+            gameLoop();
+        }
+
+        function gameLoop() {
+            if (!gameActive) return;
+
+            frameCount++;
+
+            // Spawn elephants
+            if (frameCount % spawnRate === 0) {
+                elephants.push(createElephant());
+            }
+
+            // Update elephants
+            elephants = elephants.filter(elephant => {
+                elephant.x -= elephantSpeed;
+
+                if (checkCollision(elephant.x, elephant.width)) {
+                    gameOver();
+                    return false;
+                }
+
+                if (elephant.x + elephant.width < CHICKEN_LEFT) {
+                    score++;
+                    updateScore();
+                    elephant.element.remove();
+                    return false;
+                }
+
+                elephant.element.style.left = elephant.x + 'px';
+                elephant.element.style.bottom = elephant.y + 'px';
+
+                return true;
+            });
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Keyboard control
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp' || e.key === ' ') {
+                e.preventDefault();
+                jumpChicken();
+            }
+        });
+
+        // Mouse control
+        container.addEventListener('click', () => {
+            jumpChicken();
+        });
+
+        // Start the game
+        updateScore();
+        gameLoop();
+    </script>
+</body>
+</html>
